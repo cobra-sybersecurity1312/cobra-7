@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /archive/
+Disallow: /scripts/
+
+Sitemap: https://cobra-sybersecurity1312.github.io/cobra-7/sitemap.xml

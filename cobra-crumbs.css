@@ -1,0 +1,11 @@
+/* COBRA7 — مسار التنقل (Breadcrumb) في أول كل صفحة فرعية */
+.cb-crumbs{max-width:1100px;margin:18px auto 0;padding:0 20px;box-sizing:border-box;direction:rtl;font-family:'Cairo',Tahoma,system-ui,sans-serif;position:relative;z-index:2}
+.cb-crumbs ol{list-style:none;margin:0;padding:8px 18px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:#39ff1410;border:1px solid #39ff1433;border-radius:999px;font-size:14px;line-height:1.6;max-width:100%}
+.cb-crumbs li{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.cb-crumbs li+li:before{content:"‹";color:#9bb0a2;font-weight:800;font-size:16px}
+.cb-crumbs a{color:#39ff14;text-decoration:none;font-weight:700;transition:opacity .2s}
+.cb-crumbs a:hover,.cb-crumbs a:focus-visible{opacity:.75;text-decoration:underline;outline:none}
+.cb-crumbs [aria-current="page"]{color:#e7f0ea;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+@media(max-width:640px){.cb-crumbs{padding:0 12px;margin-top:12px}.cb-crumbs ol{padding:6px 14px;font-size:13px;border-radius:18px}}
+/* الـ crumb القديم جوه track/courses/المقالات اتستبدل بالجديد */
+#crumb.cb-old{display:none}

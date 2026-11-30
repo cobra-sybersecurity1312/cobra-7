@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Injection: إزاي تفهم الثغرة وتمنعها | Cobra7</title>
+<meta name="description" content="شرح مبسط لثغرة SQL Injection من زاوية الدفاع: ليه بتحصل، وإزاي تبني تطبيق يقاومها باستخدام Prepared Statements.">
+<link rel="canonical" href="https://cobra-sybersecurity1312.github.io/cobra-7/article-sql-injection.html">
+<link rel="icon" href="cobra-logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b08;--card:#0e1612;--line:#1d2e24;--txt:#e7f0ea;--mut:#9bb0a2;--g:#39ff14;--gg:#22c55e;--b:#38bdf8;--o:#fb923c;--p:#c084fc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#0b2a18 0%,transparent 60%),var(--bg);color:var(--txt);font-family:'Cairo',Tahoma,system-ui,sans-serif;line-height:2}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(6,11,8,.85);backdrop-filter:blur(8px);z-index:5}
+.brand{font-weight:900;font-size:22px;color:var(--g);text-decoration:none;letter-spacing:1px}.brand span{color:#fff}
+.top nav a{color:var(--mut);text-decoration:none;margin:0 10px;font-weight:600;font-size:15px}
+.top nav a:hover,.top nav a.on{color:var(--g)}
+.wrap{max-width:820px;margin:0 auto;padding:36px 20px 70px}
+.crumb{color:var(--mut);font-size:14px}.crumb a{color:var(--gg);text-decoration:none}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;margin:6px 6px 0 0}
+h1{font-size:34px;line-height:1.5;margin:14px 0 6px}
+.lead{color:var(--mut);font-size:18px;margin:0 0 26px}
+.meta{color:var(--mut);font-size:14px;margin-bottom:30px}
+h2{font-size:23px;margin:34px 0 8px;padding-right:14px;border-right:4px solid var(--c,var(--g))}
+p{margin:10px 0;font-size:17px}
+ul,ol{padding-right:22px}li{margin:6px 0;font-size:17px}
+.box{background:var(--card);border:1px solid var(--line);border-right:4px solid var(--c,var(--g));border-radius:14px;padding:16px 20px;margin:22px 0}
+.box b{color:var(--c,var(--g))}
+pre{direction:ltr;text-align:left;background:#07110b;border:1px solid var(--line);border-left:4px solid var(--c,var(--g));border-radius:12px;padding:14px 16px;overflow:auto;font-size:14px;color:#cdeed6}
+code{font-family:'Courier New',monospace;background:#0b1a11;color:var(--g);padding:1px 6px;border-radius:6px;direction:ltr}
+.cta{margin-top:40px;background:linear-gradient(135deg,#0c2a18,#0a1812);border:1px solid var(--gg);border-radius:16px;padding:22px;text-align:center}
+.cta a{display:inline-block;margin:6px;padding:11px 20px;border-radius:12px;background:var(--gg);color:#04110a;font-weight:800;text-decoration:none}
+.cta a.o{background:transparent;color:var(--g);border:1px solid var(--g)}
+.grid{display:grid;gap:18px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;color:var(--txt);display:block;transition:.2s;border-top:3px solid var(--c)}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card h3{margin:8px 0 4px;font-size:20px;line-height:1.6}
+.card p{margin:0;color:var(--mut);font-size:15px}
+footer{color:var(--mut);text-align:center;font-size:13px;padding:30px 16px;border-top:1px solid var(--line)}
+footer a{color:var(--gg);text-decoration:none;margin:0 8px}
+</style>
+<style>:root{--c:#c084fc}</style>
+<link rel="stylesheet" href="cobra-nav.css">
+<script src="cobra-nav.js" defer></script>
+<link rel="stylesheet" href="cobra-crumbs.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">COBRA<span>7</span></a><nav><div class="cb-dd" data-also="track.html"><button type="button" class="cb-dd-b" aria-haspopup="true" aria-expanded="false">تعلم الآن<span class="cb-car" aria-hidden="true"></span></button><div class="cb-dd-m" role="menu" aria-label="تعلم الآن"><a href="courses.html" role="menuitem"><i>🎓</i>الأكاديمية</a><a href="workshops.html" role="menuitem"><i>🧪</i>الورش</a></div></div><div class="cb-dd" data-also="article-,cheatsheet.html"><button type="button" class="cb-dd-b" aria-haspopup="true" aria-expanded="false">كتابات<span class="cb-car" aria-hidden="true"></span></button><div class="cb-dd-m" role="menu" aria-label="كتابات"><a href="articles.html" role="menuitem"><i>📰</i>المقالات</a><a href="tools.html" role="menuitem"><i>🛠️</i>الأدوات</a><a href="summaries.html" role="menuitem"><i>📘</i>ملخصات</a><a href="resources.html" role="menuitem"><i>🔗</i>مصادر</a></div></div><a href="services.html">الخدمات والاستشارات</a><a href="about.html">عنّا</a></nav></header>
+<main class="wrap">
+<span class="tag" style="background:#c084fc22;color:#c084fc;border:1px solid #c084fc55">ويب · دفاع</span>
+<h1>SQL Injection: إزاي تفهم الثغرة وتمنعها</h1>
+<p class="lead">SQL Injection من أقدم الثغرات وأخطرها، ولسه بتظهر في تطبيقات كتير. الفهم هنا عشان تبني كود أمن، مش عشان تهاجم.</p>
+<div class="meta">✍️ فريق Cobra7 · مقال تعليمي</div>
+<h2>الفكرة ببساطة</h2>
+<p>لما التطبيق يبني استعلام قاعدة البيانات بدمج نص المستخدم مباشرة، المستخدم ممكن يغير معنى الاستعلام. الكمبيوتر بيشوف النص كأوامر مش كبيانات.</p>
+<h2>ليه بتحصل؟</h2>
+<p>السبب الأساسي هو الدمج المباشر للنصوص في الكود. الحل مش إنك تفلتر كل حرف، الحل إنك تفصل الكود عن البيانات.</p>
+<h2>إزاي تمنعها؟</h2>
+<ul>
+<li><b>Prepared Statements (الاستعلامات المجهزة):</b> الاستعلام بيتكتب بعلامات placeholder، والبيانات بتتبعت منفصلة. ده الحل الأساسي.</li>
+<li><b>الـORM:</b> مكتبات زي SQLAlchemy أو Eloquent أو Prisma بتعمل ده تلقائياً لو استخدمتها صح.</li>
+<li><b>أقل صلاحيات:</b> حساب قاعدة البيانات اللي التطبيق بيستخدمه لازم يكون ليه صلاحيات محدودة.</li>
+<li><b>التحقق من المدخلات:</b> دي طبقة إضافية، مش بديل عن الـPrepared Statements.</li>
+<li><b>رسائل الأخطاء:</b> ما تعرضش تفاصيل قاعدة البيانات للمستخدم.</li>
+</ul>
+<h2>مثال للتفكير الصح</h2>
+<pre># غلط: دمج النص مباشرة
+query = "SELECT * FROM users WHERE name = '" + name + "'"
+
+# صح: البيانات بتتبعت منفصلة
+cursor.execute("SELECT * FROM users WHERE name = %s", (name,))</pre>
+<h2>تدرّب على الدفاع</h2>
+<p>عشان تفهم الثغرة من جوه، استخدم تطبيقات تدريب مصرّح بيها زي OWASP Juice Shop على جهازك. وراجع <a href="article-owasp-top10.html" style="color:var(--g)">مقال OWASP Top 10</a> عشان تشوف الثغرة في سياقها.</p>
+
+<div class="cta">
+  <p style="margin:0 0 10px;font-size:18px"><b>عايز تتعلم بشكل منظم؟</b></p>
+  <p style="margin:0 0 14px;color:var(--mut);font-size:15px">مسارات تعلّم مرتبة من الصفر، ولابات عملية وكويزات بعد كل مرحلة.</p>
+  <a href="courses.html">ابدأ الأكاديمية</a><a class="o" href="services.html">احجز استشارة</a>
+</div>
+</main>
+<footer>© Cobra7 · للتعليم والعمل المصرّح به فقط<br>
+<a href="https://t.me/cobra7_com">تليجرام</a><a href="https://www.youtube.com/@cobra_security7">يوتيوب</a><a href="https://www.instagram.com/cobra7_com">إنستجرام</a></footer>
+<script src="cobra-crumbs.js"></script>
+</body>
+</html>
